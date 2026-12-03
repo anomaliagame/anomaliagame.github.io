@@ -443,11 +443,13 @@ const CULT_WORDS = ['Sustancialmente','Glicerina','Fluvial','Epílogo','Petricor
 const TRAP_WORDS = ['Termostato','Servilleta','Microondas','Paraguas','Cuchara','Batería','Semáforo','Calcetín','Ascensor','Enchufe',
   'Bisagra','Bisabuelo','Linterna','Peaje','Equipaje'];
 
+const isProtected = name => /joseba|chaves/.test(String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+
 // Misiones secretas (anomalías). fail = frase de humor negro si no la cumple.
 const MISSIONS = [
-  { id:'m1',  text:'Cambia tu vaso por el de otro jugador sin que esa persona se dé cuenta en el momento.', fail:'{P} no consiguió cambiar ni un vaso. En un trile de feria no duraría ni cinco minutos.' },
-  { id:'m2',  text:'Roba un objeto de la mesa (mechero, llaves, vaper…) y guárdalo en tu bolsillo o bolso sin que nadie te vea.', fail:'{P} no robó ni un mechero. La cárcel se ha perdido al peor delincuente de la historia.' },
-  { id:'m3',  text:'Ponte una prenda de otra persona (o una tuya del revés) y aguanta 2 cartas sin que nadie lo comente.', fail:'{P} fue tan discreto como un elefante en un ascensor.' },
+  { id:'m1',  text:'Cambia tu vaso por el de otro jugador sin que se dé cuenta, y que esa persona llegue a beber al menos un trago del tuyo.', fail:'{P} no consiguió cambiar ni un vaso. En un trile de feria no duraría ni cinco minutos.' },
+  { id:'m2',  text:'Roba un objeto de la mesa (mechero, llaves, vaper…) sin que nadie te vea y tenlo escondido hasta que termine la partida.', fail:'{P} no robó ni un mechero. La cárcel se ha perdido al peor delincuente de la historia.' },
+  { id:'m3',  text:'Ponte una prenda de otra persona (o una tuya del revés) y aguanta 5 cartas sin que nadie lo comente.', fail:'{P} fue tan discreto como un elefante en un ascensor.' },
   { id:'m7',  text:'Suelta un refrán completamente inventado y consigue que nadie te lo discuta.', fail:'Como decía el abuelo de {P}: «quien no inventa refranes, bebe por los demás».' },
   { id:'m8',  text:'Provoca que alguien pida que le aclaren las reglas de una carta.', fail:'{P} no consiguió que nadie le preguntara nada. Ya estaba acostumbrado: nunca le pregunta nadie.' },
   { id:'m9',  text:'Haz que alguien se ría sin que tú digas ni una palabra.', fail:'{P} no hizo reír a nadie sin hablar. Hablando tampoco, para ser justos.' },
@@ -546,7 +548,7 @@ const CARDS = [
   { id:'cs9', cat:'CAOS', mini:'reaccion', title:'EL SUELO ES LAVA', text:'¡El suelo es lava! Tenéis 5 segundos para subiros DE PIE encima de algo (silla, sofá, banco…). Sentado no vale. El último en estar arriba, pierde.', time:5, penalty:'3 castigos al último' },
 
   { id:'cs10', cat:'CAOS', title:'EL PULGAR', text:'Durante las próximas 3 cartas, cuando {J1} quiera, pondrá disimuladamente el pulgar sobre la mesa. Los demás tienen que copiarle en cuanto se den cuenta. El último en hacerlo, pierde.', penalty:'2 castigos al último cada vez', rule:{ kind:'temp', rounds:3, text:'Pulgar en la mesa: si {J1} lo pone, todos le copian' } },
-  { id:'cs11', cat:'CAOS', title:'ENCADENADOS', text:'{J1} dice una palabra. En orden, cada uno dice otra que empiece por la última letra de la anterior. Quien repita, se atasque o tarde más de 3 segundos, pierde.', penalty:'3 castigos al que falle' },
+  { id:'cs11', cat:'CAOS', title:'ENCADENADOS', text:'{J1} dice una palabra. En orden, cada uno dice otra que empiece por la última SÍLABA de la anterior (casa → sapo → pozo…). Quien repita, se atasque o tarde más de 3 segundos, pierde.', penalty:'3 castigos al que falle' },
   { id:'cs12', cat:'CAOS', title:'TELÉFONO ESCACHARRADO', text:'{J1} le susurra una frase al de su derecha, y así de oreja en oreja. Al final, cada uno dice en voz alta, en orden, lo que oyó. Pierde quien más la cambió al pasarla.', penalty:'3 castigos al que más la cambió' },
   { id:'cs13', cat:'CAOS', title:'PIEDRA, PAPEL O TIJERA EN CADENA', text:'Todos a la vez, cada uno contra el de su derecha: ¡piedra, papel o tijera! Los empates repiten.', penalty:'2 castigos a cada uno que pierda' },
   { id:'cs14', cat:'CAOS', title:'BATERÍA BAJA', text:'Todos sacad el móvil y enseñad el porcentaje de batería. El que menos tenga, bebe. Si hay empate, beben todos los empatados.', penalty:'3 castigos al de menos batería' },
@@ -555,7 +557,7 @@ const CARDS = [
   { id:'cs17', cat:'CAOS', title:'SIMÓN DICE', text:'{J1} es Simón y da 5 órdenes seguidas. Solo hay que obedecer las que empiecen por «Simón dice…». El que falle una, bebe.', penalty:'2 castigos por cada fallo' },
 
   // ---------- MINIJUEGOS (15) ----------
-  { id:'mj1', cat:'MINIJUEGO', title:'PAM PUM PIM', text:'{J1} empieza una ronda de Pam Pum Pim. Ya sabéis jugar.', penalty:'3 castigos al que falle' },
+  { id:'mj1', cat:'MINIJUEGO', title:'PIM PAM PUM', text:'{J1} empieza una ronda de PIM PAM PUM.', penalty:'3 castigos al que falle' },
   { id:'mj2', cat:'MINIJUEGO', title:'EL PEAJE 🃏', text:'Con baraja real. {J2} reparte: 4 cartas boca arriba en fila y una boca abajo en horizontal entre la 2ª y la 3ª (el peaje). {J1} dice «mayor» o «menor» que la 1ª; {J2} saca carta del mazo y la pone encima. Si acierta, pasa a la siguiente. Si falla, bebe y vuelve a empezar desde la 1ª, con las cartas que hayan quedado encima. No termina hasta acertar las 4 seguidas.', participants:'{J1} (reparte {J2})', penalty:'Fallo en la 1ª: 1 · 2ª: 2 · 3ª: 3 · 4ª: 4. Si sale la misma carta, el doble. Pasar el peaje: 1 siempre' },
   { id:'mj3', cat:'MINIJUEGO', title:'MANOS RÁPIDAS 🃏', text:'Con baraja real. Poned un objeto en el centro de la mesa. En cada ronda se reparte una carta a cada uno y la levantáis a la vez. Si dos o más tenéis el mismo número, ¡a por el objeto! Quien lo coja gana; los otros de esa coincidencia pierden. 5 rondas (3 si sois más de 6).', participants:'TODOS', penalty:'2 castigos a quien no coja el objeto' },
   { id:'mj4', cat:'MINIJUEGO', title:'TRES HISTORIAS', text:'{J1} cuenta 3 historias breves: 2 mentiras y 1 verdad. A la de tres, todos dicen cuál es la verdadera.', penalty:'2 castigos a cada uno que falle' },
@@ -604,10 +606,11 @@ const CARDS = [
   { id:'vt21', cat:'VOTACION', title:'SIGILO', text:'A la de tres, señalad a quien creéis más capaz de cumplir sus misiones secretas sin que le pillen.', penalty:'2 castigos al más votado' },
 
   // ---------- VIRUS (13) ----------
-  { id:'vr2', cat:'VIRUS', title:'IDIOMA OFICIAL', text:'Prohibido el español. Todo el grupo habla en INGLÉS.', participants:'TODOS', rule:{ kind:'virus', text:'Todos hablan en inglés' } },
+  { id:'vr2', cat:'VIRUS', group:'idioma', title:'IDIOMA OFICIAL', text:'Prohibido el español. Todo el grupo habla en INGLÉS.', participants:'TODOS', rule:{ kind:'virus', text:'Todos hablan en inglés' } },
+  { id:'vr22', cat:'VIRUS', group:'idioma', title:'EUSKERAZ!', text:'Prohibido el castellano. Todo el grupo habla en EUSKERA, cada uno como pueda. Quien suelte una palabra en castellano, bebe.', participants:'TODOS', penalty:'2 castigos por cada palabra en castellano', rule:{ kind:'virus', text:'Todos hablan en euskera' } },
   { id:'vr3', cat:'VIRUS', title:'MODO ACENTO', text:'{J1} elige un acento y TODA la sala (él incluido) tiene que hablar con ese acento. Si no se le ocurre ninguno: acento {ACENTO}.', participants:'TODOS', penalty:'2 castigos a quien hable normal', rule:{ kind:'virus', text:'Todos hablan con el acento que eligió {J1}' } },
   { id:'vr4', cat:'VIRUS', title:'INTERCAMBIO DE NOMBRES', text:'{J1} pasa a llamarse {J2} y viceversa. Quien les llame por su nombre real, pierde.', participants:'TODOS', rule:{ kind:'virus', text:'{J1} y {J2} se han cambiado el nombre' } },
-  { id:'vr6', cat:'VIRUS', title:'CORTANOMBRES', text:'Prohibido decir nombres propios. Solo «oye tú», «colega» o «camarada».', participants:'TODOS', rule:{ kind:'virus', text:'Prohibido decir nombres propios' } },
+  { id:'vr6', cat:'VIRUS', title:'CORTANOMBRES', text:'Prohibido decir nombres propios.', participants:'TODOS', rule:{ kind:'virus', text:'Prohibido decir nombres propios' } },
   { id:'vr7', cat:'VIRUS', title:'PREGUNTAS CON PREGUNTA', text:'Durante las próximas 3 cartas, nadie puede responder a una pregunta: solo se puede contestar con otra pregunta. El que responda normal o se quede en blanco, pierde.', participants:'TODOS', penalty:'2 castigos a quien responda normal', rule:{ kind:'temp', rounds:3, text:'Todos responden solo con preguntas' } },
   { id:'vr8', cat:'VIRUS', title:'Y OLÉ', text:'Todo el grupo tiene que acabar cada frase con «y olé».', participants:'TODOS', rule:{ kind:'virus', text:'Todos acaban las frases con «y olé»' } },
   { id:'vr15', cat:'VIRUS', title:'TODOS MIENTEN', text:'Prohibido decir la verdad. Mientras dure este virus, todo el mundo miente en todo lo que diga. Sí, el Asesino también.', participants:'TODOS', penalty:'2 castigos a quien le pillen diciendo la verdad', rule:{ kind:'virus', text:'Todos mienten: prohibido decir la verdad' } },
@@ -621,13 +624,14 @@ const CARDS = [
   // ---------- CASTIGO MÁXIMO (9) ----------
   { id:'cm1', cat:'CASTIGO_MAXIMO', title:'AUDIO A ELECCIÓN', text:'{J1} manda un audio de WhatsApp de 5 segundos a quien elija el grupo, diciendo la frase exacta que decida el grupo.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
   { id:'cm2', cat:'CASTIGO_MAXIMO', title:'REDES EXPUESTAS', text:'{J1} sube a sus stories una foto hecha ahora mismo, con el texto que elija el grupo.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
-  { id:'cm3', cat:'CASTIGO_MAXIMO', title:'SECRETOS AL DESCUBIERTO', text:'{J2} revisa la galería de {J1} durante 15 segundos sin que {J1} pueda quitarle el móvil.', time:15, penalty:'Reto o {J1} se acaba la bebida' },
+  { id:'cm3', cat:'CASTIGO_MAXIMO', title:'SECRETOS AL DESCUBIERTO', protectJ1:true, text:'{J2} revisa la galería OCULTA de {J1} durante 15 segundos sin que {J1} pueda quitarle el móvil.', time:15, penalty:'Reto o {J1} se acaba la bebida' },
   { id:'cm4', cat:'CASTIGO_MAXIMO', title:'LLAMADA EN ALTAVOZ', text:'{J1} llama en altavoz a su madre, su padre o un familiar y le tiene 30 segundos al teléfono preguntándole algo absurdo sin reírse.', time:30, participants:'{J1}', penalty:'Reto o acabarse la bebida' },
   { id:'cm5', cat:'CASTIGO_MAXIMO', title:'LLAMADA DE BROMA', text:'El grupo elige un contacto del móvil de {J1}. {J1} le llama y le tiene 20 segundos al teléfono con una excusa absurda.', time:20, participants:'{J1}', penalty:'Reto o acabarse la bebida' },
   { id:'cm6', cat:'CASTIGO_MAXIMO', title:'FOTO DE PERFIL', text:'El grupo elige una foto y {J1} la pone de perfil en WhatsApp o Instagram (lo que elija el grupo) durante 1 hora.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
   { id:'cm7', cat:'CASTIGO_MAXIMO', title:'BIOGRAFÍA SECUESTRADA', text:'El grupo escribe el estado de WhatsApp o la biografía de Instagram de {J1}, y se queda así UNA SEMANA.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
   { id:'cm8', cat:'CASTIGO_MAXIMO', title:'GRUPO FAMILIAR', text:'{J1} manda al grupo de WhatsApp de su familia el mensaje que decida el grupo. Sin explicaciones después.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
-  { id:'cm9', cat:'CASTIGO_MAXIMO', title:'SERENATA', text:'{J1} se sube a una silla y canta entera la canción que elija el grupo, mirando a quien el grupo decida.', participants:'{J1}', penalty:'Reto o acabarse la bebida' }
+  { id:'cm9', cat:'CASTIGO_MAXIMO', title:'SERENATA', text:'{J1} se sube a una silla y canta entera la canción que elija el grupo, mirando a quien el grupo decida.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
+  { id:'cm10', cat:'CASTIGO_MAXIMO', title:'JUST DANCE', text:'{J1} baila entero el Just Dance que elija el grupo (vídeo de YouTube en la tele o en un móvil) siguiendo los pasos de verdad. Si se para o lo hace a medio gas, no cuenta.', participants:'{J1}', penalty:'Reto o acabarse la bebida' }
 ];
 
 // Si no hay ninguna carta disponible en una categoría (no debería pasar), se usa esta
@@ -911,7 +915,8 @@ class App {
 
     if (card.rule) {
       if (card.rule.kind==='virus') {
-        g.rules.push({ kind:'virus', text:card.rule.text, round:g.round });
+        if (card.group) g.rules = g.rules.filter(r=>!(r.kind==='virus' && r.group===card.group));
+        g.rules.push({ kind:'virus', text:card.rule.text, round:g.round, group:card.group||null });
         g.stats.virus++;
         const v = g.rules.filter(r=>r.kind==='virus');
         if (v.length > CONFIG.MAX_VIRUS) { const oldest = v[0]; g.rules.splice(g.rules.indexOf(oldest),1); }
@@ -970,11 +975,12 @@ class App {
     for (const k of use){ r -= (CATEGORIES[k]?.weight||10); if (r<=0) return k; }
     return use[use.length-1];
   }
-  pickPlayers(n){
+  pickPlayers(n, protect){
     const g = this.game;
     const chosen = [];
     for (let i=0;i<n;i++){
-      const avail = g.players.filter(p=>!chosen.includes(p));
+      let avail = g.players.filter(p=>!chosen.includes(p));
+      if (protect && i===0 && avail.some(p=>!isProtected(p))) avail = avail.filter(p=>!isProtected(p));
       const min = Math.min(...avail.map(p=>g.pickCount[p]||0));
       const p = rnd(avail.filter(x=>(g.pickCount[x]||0)===min));
       chosen.push(p);
@@ -992,10 +998,14 @@ class App {
       avail = inCat.filter(c=>c.id!==g.current?.id);
       if (!avail.length) avail = inCat;
     }
+    // cartas con protectJ1: hace falta al menos un jugador que pueda ser J1
+    if (avail.some(c=>c.protectJ1) && !this.game.players.some(p=>!isProtected(p))) {
+      const alt = avail.filter(c=>!c.protectJ1); if (alt.length) avail = alt;
+    }
     const raw = avail.length ? rnd(avail) : SAFE_CARD;
     const blob = raw.text + (raw.penalty||'') + (raw.rule?.text||'') + (raw.participants||'');
     const needs = blob.includes('{J2}') ? 2 : (blob.includes('{J1}') ? 1 : 0);
-    const [j1,j2] = needs ? this.pickPlayers(needs) : [];
+    const [j1,j2] = needs ? this.pickPlayers(needs, raw.protectJ1) : [];
     const accent = rnd(ACCENTS), letter = rnd(LETTERS), color = rnd(['AZUL','ROJO','NEGRO','BLANCO','VERDE','AMARILLO','DE METAL','DE MADERA']);
     const fillers = shuffle(FILLERS).slice(0,2).map(w=>`«${w}»`).join(' ni ');
     const fill = s => String(s||'').replace(/\{MULETILLAS\}/g,fillers).replace(/\{J1\}/g,j1||'').replace(/\{J2\}/g,j2||'').replace(/\{ACENTO\}/g,accent).replace(/\{LETRA\}/g,letter).replace(/\{COLOR\}/g,color);
@@ -1005,7 +1015,7 @@ class App {
       id: raw.id, cat, title: fill(raw.title), text: fill(raw.text), rawText: raw.text,
       participants: part, penalty: pen, time: raw.time||null, mini: raw.mini||null,
       j1, j2, rule: raw.rule ? { kind: raw.rule.kind, rounds: raw.rule.rounds, text: fill(raw.rule.text) } : null,
-      hot: !!raw.hot
+      hot: !!raw.hot, group: raw.group||null
     };
   }
 
