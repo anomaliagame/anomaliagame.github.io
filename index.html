@@ -445,6 +445,12 @@ const TRAP_WORDS = ['Termostato','Servilleta','Microondas','Paraguas','Cuchara',
 
 const isProtected = name => /joseba|chaves/.test(String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 
+const DEBATE_TOPICS = ['si el agua moja','si un perrito caliente es un bocadillo','si los cereales con leche son una sopa','si Pluto es más listo que Goofy',
+  'si es peor un calcetín mojado o arena en la cama','si un tomate es fruta o verdura','si los peces tienen sed','si Batman es un superhéroe sin superpoderes',
+  'si es mejor ser invisible o poder volar','si el ketchup en la tortilla es delito','si un yogur bebible se bebe o se come','si es más fuerte un gorila o diez hombres',
+  'si pasar el verano en el pueblo es mejor que la playa','si los dinosaurios tenían plumas','si una pizza es un sándwich abierto','si duermes mejor con calcetines o sin ellos',
+  'si el Cola Cao se pone antes o después de la leche','si un lobo ganaría a un oso','si es mejor una cita en el cine o en un bar','si el papel higiénico va por delante o por detrás'];
+
 // Misiones secretas (anomalías). fail = frase de humor negro si no la cumple.
 const MISSIONS = [
   { id:'m1',  text:'Cambia tu vaso por el de otro jugador sin que se dé cuenta, y que esa persona llegue a beber al menos un trago del tuyo.', fail:'{P} no consiguió cambiar ni un vaso. En un trile de feria no duraría ni cinco minutos.' },
@@ -474,8 +480,8 @@ const MISSIONS = [
   { id:'m30', text:'Consigue que alguien te deje su móvil desbloqueado (para ver una foto, poner música… la excusa es cosa tuya).', fail:'Nadie le dejó el móvil a {P}. Ni su madre le da el PIN.' },
   { id:'m31', text:'Consigue que alguien diga en voz alta que TÚ eres el Asesino.', fail:'Nadie sospechó de {P}. No le ven capaz ni de matar una mosca… ni de nada, en general.' },
   { id:'m32', text:'Consigue que alguien te dé un abrazo sin que se lo pidas.', fail:'Nadie abrazó a {P}. El próximo abrazo se lo dará el forense.' },
-  { id:'m33', text:'Consigue que TODOS los jugadores salgan contigo en un selfie. Enséñalo al final como prueba.', fail:'En el selfie de {P} solo salía {P}. Id practicando la foto del tanatorio.' }
-];
+  { id:'m33', text:'Consigue que TODOS los jugadores salgan contigo en un selfie. Enséñalo al final como prueba.', fail:'En el selfie de {P} solo salía {P}. Id practicando la foto del tanatorio.' },
+  { id:'m34', dynamic:'topic', text:'Saca este tema y consigue que dos personas discutan sobre él al menos 1 minuto, sin que tú intervengas: {W}.', fail:'{P} no consiguió que nadie discutiera. Sembrando cizaña es igual de útil que regando un cactus.' }];
 
 const ROASTS_ALL_DONE = [
   '{P} lo cumplió todo. Peligroso: no le dejéis solo con vuestra bebida.',
@@ -846,6 +852,7 @@ class App {
   buildMission(m){
     let text = m.text;
     if (m.dynamic==='cult') text = text.replace('{W}', shuffle(CULT_WORDS).slice(0,3).join(', '));
+    if (m.dynamic==='topic') text = text.replace('{W}', rnd(DEBATE_TOPICS));
     if (m.dynamic==='trap') text = text.replace('{W}', shuffle(TRAP_WORDS).slice(0,2).join(' y '));
     return { id:m.id, text, fail:m.fail, status:'pending' };
   }
