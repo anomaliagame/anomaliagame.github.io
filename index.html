@@ -1742,8 +1742,8 @@ Object.assign(App.prototype, {
     const seen = this.settings.eggSeen || {};
     const kinds = shuffle(EGG_KINDS).sort((a,b)=>(seen[a]||0)-(seen[b]||0)).slice(0,2);
     return [
-      { kind:kinds[0], at: 10 + Math.floor(Math.random()*14), done:false },   // cartas 10-23
-      { kind:kinds[1], at: 28 + Math.floor(Math.random()*16), done:false }    // cartas 28-43
+      { kind:kinds[0], at: 16 + Math.floor(Math.random()*15), done:false },   // cartas 16-30
+      { kind:kinds[1], at: 46 + Math.floor(Math.random()*15), done:false }    // cartas 46-60
     ];
   },
   maybeEgg(){
