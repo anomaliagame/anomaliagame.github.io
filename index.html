@@ -119,7 +119,27 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em}
 .roast{font-style:italic;color:#fcd34d;font-size:.88rem}
 .hack{position:fixed;inset:0;z-index:9999;background:#000;color:#ff2a2a;font-family:ui-monospace,Menlo,Consolas,monospace;display:none;flex-direction:column;justify-content:center;gap:14px;padding:28px;text-align:left;user-select:none}
 .hack.on{display:flex}
-.hack h1{font-size:1.6rem;margin:0;letter-spacing:.06em;animation:hackblink .9s steps(2) infinite}
+.hack.reveal{color:#fff;background:#0b0b12}
+.hack.dead{background:#000;cursor:none}
+.hack.sys{background:#000;align-items:center}
+.hack.clear{background:transparent;justify-content:flex-start;padding:14px;pointer-events:none}
+.hack.note{background:#000;align-items:center}
+.hack.prize{background:radial-gradient(circle,#3b0764,#000);align-items:center}
+.hack.callbg{background:linear-gradient(#1f2937,#030712);padding:60px 24px 50px}
+.call{display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;color:#fff;text-align:center}
+.call-av{width:96px;height:96px;border-radius:50%;background:#6b7280;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:#fff;margin-top:20px}
+.call-btns{display:flex;justify-content:space-between;width:80%}
+.call-b{width:72px;height:72px;border-radius:50%;border:0;font-size:2rem;color:#fff}
+.call-b.no{background:#ef4444;transform:rotate(135deg)}.call-b.yes{background:#22c55e;animation:hackblink 1s infinite}
+.shot{display:flex;gap:12px;align-items:center;background:rgba(30,30,35,.95);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px #0008;animation:shotin .35s ease-out}
+.shot-thumb{width:44px;height:60px;border-radius:6px;background:#334155;display:flex;align-items:center;justify-content:center}
+@keyframes shotin{from{transform:translateY(-120%)}}
+.note-txt{color:#e5e5e5;font-family:Georgia,serif;font-style:italic;font-size:1.8rem;margin:0;opacity:0;animation:notein 1.2s forwards}
+@keyframes notein{to{opacity:1}}
+.eggspin{width:34px;height:34px;border:3px solid #444;border-top-color:#ddd;border-radius:50%;margin:0 auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hack h1{font-size:1.6rem;margin:0;letter-spacing:.06em}
+.hack.red h1{animation:hackblink .9s steps(2) infinite}
 .hack .hl{font-size:.95rem;line-height:1.5;color:#ff4d4d}
 .hack .bar{height:10px;border:1px solid #ff2a2a;border-radius:2px;overflow:hidden}
 .hack .bar i{display:block;height:100%;width:0;background:#ff2a2a;transition:width .25s linear}
@@ -453,6 +473,7 @@ const CULT_WORDS = ['Sustancialmente','Glicerina','Fluvial','Epílogo','Petricor
 const TRAP_WORDS = ['Termostato','Servilleta','Microondas','Paraguas','Cuchara','Batería','Semáforo','Calcetín','Ascensor','Enchufe',
   'Bisagra','Bisabuelo','Linterna','Peaje','Equipaje'];
 
+const EGG_KINDS = ['hack','battery','call','shot','note','flip','prize'];
 const isProtected = name => /joseba|chaves/.test(String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 
 const DEBATE_TOPICS = ['si el agua moja','si un perrito caliente es un bocadillo','si los cereales con leche son una sopa','si Pluto es más listo que Goofy',
@@ -827,7 +848,7 @@ class App {
     if (this.game && !(await ui.confirm('Hay una partida a medias. ¿Empezar una nueva y perderla?', 'Nueva partida'))) return;
     this.settings.players = this.settings.players.map(p=>p.trim());
     this.game = newGameState(this.settings.players);
-    this.game.egg = { at: 12 + Math.floor(Math.random()*29), done:false };   // easter egg: entre la carta 12 y la 40
+    this.game.eggs = this.planEggs();   // easter eggs secretos (2 por partida)
     const known = new Set(this.pool().map(c=>c.id));
     this.game.played = (this.settings.history||[]).filter(id=>known.has(id));   // no repetir cartas de partidas anteriores
     if (this.settings.mystery) {
@@ -1715,30 +1736,113 @@ function evtText(e){
 }
 
 Object.assign(App.prototype, {
-  /* ---------- easter egg: hackeo ---------- */
+  /* ---------- easter eggs secretos ---------- */
+  planEggs(){
+    // 2 sustos por partida; se eligen los que menos han salido en partidas anteriores
+    const seen = this.settings.eggSeen || {};
+    const kinds = shuffle(EGG_KINDS).sort((a,b)=>(seen[a]||0)-(seen[b]||0)).slice(0,2);
+    return [
+      { kind:kinds[0], at: 10 + Math.floor(Math.random()*14), done:false },   // cartas 10-23
+      { kind:kinds[1], at: 28 + Math.floor(Math.random()*16), done:false }    // cartas 28-43
+    ];
+  },
   maybeEgg(){
     const g=this.game; if (!g) return;
-    if (!g.egg) g.egg = { at: g.round + 12 + Math.floor(Math.random()*20), done:false };
-    if (g.egg.done || g.round < g.egg.at) return;
-    g.egg.done = true; this.save();
+    if (!g.eggs) g.eggs = this.planEggs().map(e=>({...e, at:e.at+g.round}));
+    const e = g.eggs.find(x=>!x.done && g.round>=x.at); if (!e) return;
+    e.done = true;
+    this.settings.eggSeen = this.settings.eggSeen || {}; this.settings.eggSeen[e.kind]=(this.settings.eggSeen[e.kind]||0)+1;
+    this.save();
     const o=g.online;
-    const remote = (o && NET.connected) ? g.players.filter(p=>o.joined[p] && p!==o.me) : [];
-    const delay = 4000 + Math.random()*8000;           // que no coincida justo con pasar carta
+    let remote = (o && NET.connected) ? g.players.filter(p=>o.joined[p] && p!==o.me) : [];
+    if (remote.length>1 && g.eggVictim) remote = remote.filter(p=>p!==g.eggVictim);   // que no le toquen los dos al mismo
+    const delay = 4000 + Math.random()*8000;
     setTimeout(()=>{
       if (remote.length){
-        const to = rnd(remote);
-        NET.pub('evt', { type:'egg', to, id:NET.uid(), origin:NET.cid });
-      } else this.hackScreen(o && o.me || null);
+        const to = rnd(remote); g.eggVictim = to; this.save();
+        NET.pub('evt', { type:'egg', to, kind:e.kind, id:NET.uid(), origin:NET.cid });
+      } else this.egg(e.kind);
     }, delay);
   },
-  hackScreen(me){
+  egg(kind){
+    const f = { hack:'hackScreen', battery:'eggBattery', call:'eggCall', shot:'eggShot', note:'eggNote', flip:'eggFlip', prize:'eggPrize' }[kind] || 'hackScreen';
+    this[f]();
+  },
+  eggOpen(html, cls){
+    const el=$('hack'); if (!el || el.classList.contains('on')) return null;
+    el.className = 'hack on ' + (cls||''); el.innerHTML = html; return el;
+  },
+  eggReveal(msg){
+    const el=$('hack'); if (!el) return;
+    el.className='hack on reveal';
+    el.innerHTML = `<div style="text-align:center" class="stack"><div style="font-size:4rem">😈</div>
+      <h2 style="margin:0">TRANQUI, ES ANOMALÍA</h2>
+      <p style="font-size:1.2rem">${msg}</p>
+      <p class="small" style="opacity:.7">Y calladito, que esto solo te ha salido a ti 🤫</p>
+      <button class="btn btn-primary" id="hk-ok">Vale… 🥲</button></div>`;
+    $('hk-ok').onclick=()=>{ el.className='hack'; el.innerHTML=''; };
+  },
+  beeps(freq, times, dur=.18, type='square', vol=.08){
+    try{ const ac=new (window.AudioContext||window.webkitAudioContext)();
+      times.forEach(t=>{ const os=ac.createOscillator(), ga=ac.createGain(); os.type=type; os.frequency.value=freq; ga.gain.value=vol; os.connect(ga); ga.connect(ac.destination); os.start(ac.currentTime+t); os.stop(ac.currentTime+t+dur); });
+      setTimeout(()=>{ try{ac.close();}catch(e){} }, (Math.max(...times)+dur+.5)*1000);
+    }catch(e){}
+  },
+  vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} },
+  eggBattery(){
+    const el=this.eggOpen(`<div style="text-align:center;color:#fff" class="stack"><div style="font-size:4rem">🪫</div>
+      <h2 style="margin:0">Batería baja</h2><p>1 % de batería restante.<br>El dispositivo se apagará ahora.</p></div>`, 'sys'); if (!el) return;
+    this.vib(300);
+    setTimeout(()=>{ el.innerHTML=`<div style="text-align:center;color:#aaa" class="stack"><div class="eggspin"></div><p>Apagando…</p></div>`; }, 3500);
+    setTimeout(()=>{ el.innerHTML=''; el.className='hack on dead'; }, 6500);
+    setTimeout(()=>this.eggReveal('Tu móvil está perfecto. <b>Si te has quejado o has ido a por el cargador: BEBE 2</b>'), 17000);
+  },
+  eggCall(){
+    const who = rnd(['Mamá','Número oculto','Papá','Número desconocido']);
+    const el=this.eggOpen(`<div class="call"><div class="small" style="opacity:.7">llamada entrante…</div>
+      <div class="call-av">${who[0]==='N'?'?':who[0]}</div><h1 style="color:#fff;font-size:2rem;margin:0">${who}</h1>
+      <div class="small" style="opacity:.7">móvil</div><div style="flex:1"></div>
+      <div class="call-btns"><button class="call-b no" id="cl-no">📞</button><button class="call-b yes" id="cl-yes">📞</button></div>
+      <div class="call-btns small" style="opacity:.7"><span>Rechazar</span><span>Aceptar</span></div></div>`, 'callbg'); if (!el) return;
+    let ring=true; const r=()=>{ if(!ring) return; this.beeps(440,[0,.25],.2,'sine',.12); this.vib([600,400]); };
+    r(); const iv=setInterval(r, 2500);
+    const end=msg=>{ ring=false; clearInterval(iv); clearTimeout(to); this.eggReveal(msg); };
+    $('cl-yes').onclick=()=>end('¿De verdad ibas a coger el teléfono en mitad de la previa? <b>BEBE 2</b>');
+    $('cl-no').onclick=()=>end('Bien visto… pero seguro que se te ha acelerado el pulso. <b>Si has dudado, BEBE 2</b>');
+    const to=setTimeout(()=>end('Nadie te estaba llamando. <b>Si has puesto cara de susto: BEBE 2</b>'), 25000);
+  },
+  eggShot(){
+    const el=this.eggOpen(`<div class="shot"><div class="shot-thumb">🖼️</div><div><b>Captura de pantalla</b><br><span class="small">✅ Enviada a «Familia 👨‍👩‍👧‍👦»</span></div></div>`, 'clear'); if (!el) return;
+    this.vib(120); this.beeps(1200,[0],.08,'sine',.06);
+    setTimeout(()=>this.eggReveal('No se ha enviado nada a nadie. <b>Si has puesto cara de pánico: BEBE 2</b>'), 5000);
+  },
+  eggNote(){
+    const el=this.eggOpen(`<div style="text-align:center" class="stack"><p class="note-txt">Sé que eres tú.</p><p class="note-txt" style="animation-delay:1.6s">No mires atrás.</p><p class="note-txt" style="animation-delay:3.2s;font-size:2.5rem">🔪</p></div>`, 'note'); if (!el) return;
+    this.vib([80,80,80]);
+    setTimeout(()=>{ el.className='hack'; el.innerHTML=''; }, 7500);
+  },
+  eggFlip(){
+    if ($('hack').classList.contains('on')) return;
+    const root=document.documentElement; root.style.transition='transform .6s'; root.style.transform='rotate(180deg)';
+    this.vib(200);
+    setTimeout(()=>{ root.style.transform=''; setTimeout(()=>{ root.style.transition=''; this.eggOpen('', ''); this.eggReveal('Tu móvil vuelve a estar del derecho. <b>Si lo has dicho en voz alta: BEBE 2</b>'); }, 700); }, 60000);
+  },
+  eggPrize(){
+    const el=this.eggOpen(`<div style="text-align:center" class="stack"><div style="font-size:4rem">🎉🏆🎉</div>
+      <h1 style="color:#facc15;margin:0">¡ENHORABUENA!</h1><p style="color:#fff;font-size:1.2rem">Eres el jugador <b>1.000.000</b> de ANOMALÍA.</p>
+      <p style="color:#fff;font-size:1.4rem"><b>Reparte 10 castigos</b> entre quien quieras 👑</p></div>`, 'prize'); if (!el) return;
+    this.beeps(660,[0,.15,.3,.45],.12,'triangle',.1); this.vib([100,60,100,60,300]);
+    setTimeout(()=>this.eggReveal('Era mentira 😂 <b>BEBE 2 por iluso.</b>'), 3500);
+  },
+  hackScreen(){
     const el=$('hack'); if (!el || el.classList.contains('on')) return;
+    el.className='hack';
     const steps=['Accediendo a Fotos…','Copiando galería oculta…','Leyendo conversaciones de WhatsApp…','Exportando contactos…','Enviando datos a servidor remoto…'];
     el.innerHTML = `<div style="font-size:3rem">⚠️</div><h1>ALERTA DE SEGURIDAD</h1>
       <div class="hl">Se ha detectado un acceso no autorizado a este dispositivo.<br>NO apagues el teléfono.</div>
       <div class="hl" id="hk-step">Iniciando…</div><div class="bar"><i id="hk-bar"></i></div><div class="hl" id="hk-pct">0%</div>
       <div class="hl" style="opacity:.6;font-size:.75rem">ID: ${Math.random().toString(16).slice(2,10).toUpperCase()}-${Math.random().toString(16).slice(2,6).toUpperCase()} · IP 185.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}</div>`;
-    el.classList.add('on','glitch'); setTimeout(()=>el.classList.remove('glitch'),600);
+    el.classList.add('on','glitch','red'); setTimeout(()=>el.classList.remove('glitch'),600);
     try{ navigator.vibrate && navigator.vibrate([400,150,400,150,800]); }catch(e){}
     let ac=null;
     try{ ac=new (window.AudioContext||window.webkitAudioContext)(); const beep=(t)=>{ const os=ac.createOscillator(), ga=ac.createGain(); os.type='square'; os.frequency.value=880; ga.gain.value=.08; os.connect(ga); ga.connect(ac.destination); os.start(ac.currentTime+t); os.stop(ac.currentTime+t+.18); }; [0,.35,.7,1.05,1.4].forEach(beep); }catch(e){}
@@ -1751,14 +1855,7 @@ Object.assign(App.prototype, {
     }, 220);
     const reveal=()=>{
       try{ ac && ac.close(); }catch(e){}
-      el.style.color='#fff';
-      el.innerHTML = `<div style="text-align:center" class="stack"><div style="font-size:4rem">😈</div>
-        <h2 style="margin:0">TRANQUI, ES ANOMALÍA</h2>
-        <p>No te ha hackeado nadie… todavía.</p>
-        <p style="font-size:1.3rem"><b>Si te has asustado o sorprendido: BEBE 2</b></p>
-        <p class="small" style="opacity:.7">Y calladito, que esto solo te ha salido a ti 🤫</p>
-        <button class="btn btn-primary" id="hk-ok">Vale… 🥲</button></div>`;
-      $('hk-ok').onclick=()=>{ el.classList.remove('on'); el.style.color=''; el.innerHTML=''; };
+      this.eggReveal('No te ha hackeado nadie… todavía. <b>Si te has asustado o sorprendido: BEBE 2</b>');
     };
   },
   /* ---------- utilidades comunes ---------- */
@@ -1975,7 +2072,7 @@ Object.assign(App.prototype, {
       if (pv.seen.includes(data.id)) return; pv.seen.push(data.id);
       if (this._waitAcc && data.type==='acc' && data.id===this._waitAcc){ this._waitAcc=null; return this.accResultOverlay(data); }
       if (data.origin===NET.cid) return;
-      if (data.type==='egg'){ if (data.to===pv.me) this.hackScreen(pv.me); return; }
+      if (data.type==='egg'){ if (data.to===pv.me) this.egg(data.kind||'hack'); return; }
       this.toast(evtText(data));
     } else if (sub==='end'){
       if (data && data.ended){ pv.ended=data; this.renderMe(); }
