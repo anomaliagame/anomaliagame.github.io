@@ -457,10 +457,9 @@ const MISSIONS = [
   { id:'m11', text:'Consigue que alguien choque los cinco contigo de forma espontánea.', fail:'{P} se quedó con la mano levantada toda la noche. Como en el colegio.' },
   { id:'m12', text:'Logra que otra persona repita exactamente la última palabra que has dicho.', fail:'Nadie repitió lo que dijo {P}. Normal, nadie le escucha.' },
   { id:'m13', text:'Consigue que alguien mire fijamente al techo buscando algo.', fail:'{P} no hizo mirar al techo a nadie. La única que mira al techo pensando en {P} es su ex.' },
-  { id:'m14', text:'Consigue que alguien se levante a traerte algo (bebida, comida, un mechero…) sin que se lo pidas directamente.', fail:'{P} no consiguió que nadie se levantara. Ensayo general de su funeral: nadie se levantará a decir unas palabras.' },
+  { id:'m14', text:'Solo con gestos y sin hablar, consigue que alguien se levante a traerte algo (bebida, comida, un mechero…) o que te llene el vaso.', fail:'{P} no consiguió que nadie se levantara. Ensayo general de su funeral: nadie se levantará a decir unas palabras.' },
   { id:'m15', text:'Logra que alguien te pida perdón por cualquier tontería.', fail:'Nadie le pidió perdón a {P}. Ni Dios lo hará.' },
   { id:'m16', text:'Consigue que alguien mueva o coloque un objeto de la mesa solo con señas.', fail:'{P} hizo señas toda la noche y nadie movió nada. Un mimo en paro lo habría hecho mejor.' },
-  { id:'m18', text:'Consigue que alguien te sirva o te llene el vaso solo con señas.', fail:'Nadie le sirvió a {P}. Morirá de sed… y solo.' },
   { id:'m19', dynamic:'cult', text:'Cuela en la conversación estas 3 palabras a lo largo de la partida: {W}.', fail:'{P} no coló sus palabras cultas. La RAE ha presentado una denuncia.' },
   { id:'m20', dynamic:'trap', text:'Consigue que al menos dos personas distintas digan estas palabras: {W}.', fail:'{P} no hizo decir ni una palabra trampa. Manipulador de cuarta división.' },
   { id:'m21', text:'Esconde el vaso de alguien mientras está despistado, de forma que tenga que buscarlo.', fail:'{P} no consiguió esconder ni un vaso. Esconder cadáveres, mejor ni intentarlo.' },
@@ -471,7 +470,11 @@ const MISSIONS = [
   { id:'m26', text:'Suelta una frase inventada de un famoso («como decía Einstein…») y que nadie te la discuta.', fail:'Como decía Einstein: «{P} no ha colado ni una cita». Y tenía razón.' },
   { id:'m27', text:'Brinda por algo absurdo y consigue que al menos 3 personas brinden contigo.', fail:'Nadie brindó con {P}. En su boda tampoco brindará nadie.' },
   { id:'m28', text:'Consigue que alguien cante contigo un trozo de una canción.', fail:'Nadie cantó con {P}. Ni en la ducha le hacen los coros.' },
-  { id:'m29', text:'Haz que dos personas se cambien de sitio entre ellas sin que lo pida ninguna carta.', fail:'{P} no movió a nadie de sitio. Tiene el poder de convocatoria de una charla sobre seguros.' }
+  { id:'m29', text:'Haz que dos personas se cambien de sitio entre ellas sin que lo pida ninguna carta.', fail:'{P} no movió a nadie de sitio. Tiene el poder de convocatoria de una charla sobre seguros.' },
+  { id:'m30', text:'Consigue que alguien te deje su móvil desbloqueado (para ver una foto, poner música… la excusa es cosa tuya).', fail:'Nadie le dejó el móvil a {P}. Ni su madre le da el PIN.' },
+  { id:'m31', text:'Consigue que alguien diga en voz alta que TÚ eres el Asesino.', fail:'Nadie sospechó de {P}. No le ven capaz ni de matar una mosca… ni de nada, en general.' },
+  { id:'m32', text:'Consigue que alguien te dé un abrazo sin que se lo pidas.', fail:'Nadie abrazó a {P}. El próximo abrazo se lo dará el forense.' },
+  { id:'m33', text:'Consigue que TODOS los jugadores salgan contigo en un selfie. Enséñalo al final como prueba.', fail:'En el selfie de {P} solo salía {P}. Id practicando la foto del tanatorio.' }
 ];
 
 const ROASTS_ALL_DONE = [
@@ -521,7 +524,7 @@ const CARDS = [
   { id:'rt16', cat:'RETO', title:'LENGUA DE SIGNOS', text:'{J1} se queda sin voz un minuto y se inventa su propia lengua de signos. Mira tu frase en secreto y transmítesela a {J2} solo con signos: sin hablar, sin escribir y sin señalar objetos.', mini:'frase', time:60, penalty:'3 castigos a los dos si {J2} no la adivina' },
   { id:'rt5', cat:'RETO', title:'LA MÍMICA', text:'{J1} tiene 30 segundos para que {J2} adivine una película solo con mímica.', time:30, penalty:'3 castigos a los dos si fallan' },
   { id:'rt6', cat:'RETO', title:'ESTATUA DE SAL', text:'{J1} no puede moverse ni pestañear durante 20 segundos mientras el resto intenta hacerle reír (sin tocarle).', time:20, penalty:'2 castigos a {J1} si se mueve o se ríe' },
-  { id:'rt7', cat:'RETO', title:'PATATA CALIENTE 🥔', text:'{J1} se inventa un reto ridículo para {J2}. Hay un bote de 2 castigos. {J2} elige: HACERLO (y reparte el bote) o PASÁRSELO al de su derecha, y el bote sube +1. El siguiente elige lo mismo, y así. Si da la vuelta entera y vuelve a {J2}: lo hace o se bebe el bote.', penalty:'Quien hace el reto reparte el bote. Si vuelve a {J2} y no lo hace, se lo bebe' },
+  { id:'rt7', cat:'RETO', title:'PATATA CALIENTE 🥔', text:'{J1} se inventa un reto para {J2}. El bote empieza en 2 castigos. {J2} elige: HACER el reto y repartir el bote, o PASARLO al de su derecha y el bote sube +1. Los siguientes eligen igual. Si vuelve a {J2}, ya no puede pasarlo: lo hace o se bebe el bote.', penalty:'Quien hace el reto reparte el bote. Si vuelve a {J2} y no lo hace, se lo bebe' },
   { id:'rt8', cat:'RETO', title:'EL DETALLE DE LA HABITACIÓN', text:'{J1} sale de la habitación 15 segundos. El grupo cambia un objeto de sitio o una postura. Al volver, {J1} tiene que adivinar qué ha cambiado.', time:15, penalty:'3 castigos a {J1} si falla' },
   { id:'rt9', cat:'RETO', title:'EL PARPADEO', text:'{J1} mira al grupo 10 segundos y cierra los ojos. {J2} le pregunta algo sobre la ropa o los accesorios de alguien (ej: «¿de qué color son las zapatillas de…?»).', time:10, penalty:'2 castigos a {J1} si falla' },
   { id:'rt11', cat:'RETO', title:'ENTREVISTA DE TRABAJO', text:'Durante las próximas 2 cartas, {J1} habla como si estuviera en una entrevista de trabajo muy formal.', penalty:'2 castigos cada vez que rompa el personaje', rule:{ kind:'temp', rounds:2, text:'{J1} habla como en una entrevista de trabajo' } },
@@ -631,7 +634,8 @@ const CARDS = [
   { id:'cm7', cat:'CASTIGO_MAXIMO', title:'BIOGRAFÍA SECUESTRADA', text:'El grupo escribe el estado de WhatsApp o la biografía de Instagram de {J1}, y se queda así UNA SEMANA.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
   { id:'cm8', cat:'CASTIGO_MAXIMO', title:'GRUPO FAMILIAR', text:'{J1} manda al grupo de WhatsApp de su familia el mensaje que decida el grupo. Sin explicaciones después.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
   { id:'cm9', cat:'CASTIGO_MAXIMO', title:'SERENATA', text:'{J1} se sube a una silla y canta entera la canción que elija el grupo, mirando a quien el grupo decida.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
-  { id:'cm10', cat:'CASTIGO_MAXIMO', title:'JUST DANCE', text:'{J1} baila entero el Just Dance que elija el grupo (vídeo de YouTube en la tele o en un móvil) siguiendo los pasos de verdad. Si se para o lo hace a medio gas, no cuenta.', participants:'{J1}', penalty:'Reto o acabarse la bebida' }
+  { id:'cm10', cat:'CASTIGO_MAXIMO', title:'JUST DANCE', text:'{J1} baila entero el Just Dance que elija el grupo (vídeo de YouTube en la tele o en un móvil) siguiendo los pasos de verdad. Si se para o lo hace a medio gas, no cuenta.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
+  { id:'cm11', cat:'CASTIGO_MAXIMO', title:'DEDO DEL DESTINO', text:'{J1} abre sus contactos. Otro jugador hace scroll con los ojos cerrados y para donde quiera: a ese contacto se le manda, desde el móvil de {J1}, el mensaje que decida el grupo.', participants:'{J1}', penalty:'Reto o acabarse la bebida' }
 ];
 
 // Si no hay ninguna carta disponible en una categoría (no debería pasar), se usa esta
