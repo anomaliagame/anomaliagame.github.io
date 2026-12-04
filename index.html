@@ -192,7 +192,10 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em}
     <input id="new-player" class="input" placeholder="Nombre del jugador" maxlength="15" enterkeyhint="done">
     <button class="btn" onclick="app.addPlayer()">Añadir</button>
   </div>
-  <button class="btn btn-primary btn-block" style="margin-top:auto" onclick="app.startGame()">EMPEZAR PARTIDA</button>
+  <div class="stack" style="margin-top:auto" id="start-modes">
+    <button class="btn btn-primary btn-block" id="start-multi" style="flex-direction:column;gap:3px" onclick="app.startGame('multi')"><span>📱📱 CADA UNO CON SU MÓVIL</span><span class="tiny" style="font-weight:400;opacity:.85">Código QR · cada uno ve y marca sus misiones en su móvil</span></button>
+    <button class="btn btn-block" id="start-single" style="flex-direction:column;gap:3px" onclick="app.startGame('single')"><span>📱 UN SOLO MÓVIL</span><span class="tiny" style="font-weight:400;opacity:.85">Os vais pasando el móvil para ver el rol y las misiones · lo demás, hablado</span></button>
+  </div>
 </section>
 
 <!-- REVELACIÓN -->
@@ -257,8 +260,8 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em}
 
   <div class="actions" id="mystery-actions">
     <button class="btn btn-purple" id="act-1" onclick="app.game&&app.game.online?app.openLobbyOverlay():app.openMyMissions()"><span>🔒</span>Mis misiones</button>
-    <button class="btn btn-danger" onclick="app.openAccuse()"><span>🚨</span>¡Anomalía!</button>
-    <button class="btn" onclick="app.openWink()"><span>👮</span>¡Alto!</button>
+    <button class="btn btn-danger" id="act-2" onclick="app.openAccuse()"><span>🚨</span>¡Anomalía!</button>
+    <button class="btn" id="act-3" onclick="app.openWink()"><span>👮</span>¡Alto!</button>
   </div>
 
   <button class="btn btn-primary btn-block" style="margin-top:12px;padding:18px;font-size:1.1rem" onclick="app.nextCard()">Siguiente carta ➔</button>
@@ -322,7 +325,6 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em}
   <div class="scroll">
     <div class="setting-title">Misterio</div>
     <label class="check"><input type="checkbox" id="set-mystery" onchange="app.setMystery(this.checked)"> Roles (Asesino y Policía) y misiones secretas</label>
-    <label class="check" style="margin-top:8px"><input type="checkbox" id="set-online" onchange="app.setOnline(this.checked)"> 📱 Cada uno ve sus misiones en su móvil (necesita internet)</label>
     <div class="setting-title">Misiones por jugador</div>
     <div class="seg" id="set-missions">
       <button data-v="2" onclick="app.setMissions(2)">2</button>
@@ -820,6 +822,11 @@ class App {
       c.appendChild(row);
     });
     $('player-count').textContent = `${this.settings.players.length} jugadores`;
+    const multi = this.settings.mystery && NET.available();
+    $('start-multi').style.display = multi ? '' : 'none';
+    $('start-single').className = multi ? 'btn btn-block' : 'btn btn-primary btn-block';
+    $('start-single').innerHTML = !this.settings.mystery ? 'EMPEZAR PARTIDA'
+      : `<span>📱 UN SOLO MÓVIL</span><span class="tiny" style="font-weight:400;opacity:.85">Os vais pasando el móvil para ver el rol y las misiones · lo demás, hablado</span>`;
   }
   addPlayer(){
     const inp = $('new-player'); const name = inp.value.trim();
@@ -843,7 +850,8 @@ class App {
   }
 
   /* ---------- Empezar partida ---------- */
-  async startGame(){
+  async startGame(mode){
+    if (!mode) mode = (this.settings.online !== false) ? 'multi' : 'single';
     const err = this.validatePlayers(); if (err) return ui.alert(err);
     if (this.game && !(await ui.confirm('Hay una partida a medias. ¿Empezar una nueva y perderla?', 'Nueva partida'))) return;
     this.settings.players = this.settings.players.map(p=>p.trim());
@@ -854,10 +862,12 @@ class App {
     if (this.settings.mystery) {
       this.assignRoles(); this.assignMissions();
       this.save();
-      if (this.settings.online !== false && NET.available()) {
+      this.game.single = (mode!=='multi');
+      if (mode==='multi' && NET.available()) {
         const ok = await this.netHost();
         if (ok) return;
-        await ui.alert('No he podido conectar con el servidor (¿sin internet?). Jugamos en modo un solo móvil: pasad el móvil para ver las misiones.');
+        this.game.single = true; this.save();
+        await ui.alert('No he podido conectar con el servidor (¿sin internet?). Jugamos en modo UN SOLO MÓVIL: pasad el móvil para ver las misiones.');
       }
       this.revealIdx = 0; this.showReveal(); this.nav('reveal');
     } else {
@@ -921,6 +931,11 @@ class App {
   }
   roleHTML(p){
     const r = this.game.roles;
+    if (this.game.single) {
+      if (p===r.killer) return `<div class="role-box">🔪 <b>ERES EL ASESINO</b><br>Guiña el ojo a alguien sin que te vea el Policía. Tu víctima bebe ${CONFIG.PEN_KILL} calladita, sin decir nada 🤫. Si te cazan (el Policía o una víctima con doble guiño), lo admites y bebes ${CONFIG.PEN_KILLER_CAUGHT}, pero puedes seguir matando.</div>`;
+      if (p===r.police) return `<div class="role-box">👮 <b>ERES EL POLICÍA</b><br>Si ves a alguien guiñar, grita «¡ALTO! ¡Te he pillado!» y señálale. Tiene que decir la verdad en voz alta: si es el Asesino, bebe ${CONFIG.PEN_KILLER_CAUGHT}. Si no lo es pero guiñaba haciéndose pasar por él, se acaba el vaso. Si no guiñaba nadie, bebes tú ${CONFIG.PEN_POLICE_FAIL}.</div>`;
+      return `<div class="role-box">🙂 <b>Sin rol especial</b><br>Ni Asesino ni Policía. Solo tus misiones… y cuidado con los guiños: si te guiñan, bebes ${CONFIG.PEN_KILL} calladito. Si te guiñan dos personas distintas, grita «¡DOBLE GUIÑO!» y señala a cuál crees que es el Asesino: si aciertas, bebe ${CONFIG.PEN_KILLER_CAUGHT} (y el otro se acaba el vaso); si fallas, bebes ${CONFIG.PEN_DOUBLE_FAIL}.</div>`;
+    }
     if (p===r.killer) return `<div class="role-box">🔪 <b>ERES EL ASESINO</b><br>Guiña el ojo a alguien sin que te vea el Policía. Tu víctima bebe ${CONFIG.PEN_KILL} calladita, sin decir nada a nadie 🤫. Si te cazan (el Policía o una víctima con doble guiño), bebes ${CONFIG.PEN_KILLER_CAUGHT}, pero puedes seguir matando.</div>`;
     if (p===r.police) return `<div class="role-box">👮 <b>ERES EL POLICÍA</b><br>Si ves a alguien guiñar un ojo, díselo («¡ALTO! ¡Te he pillado!») y pulsa 👮 para ver si es el Asesino. Si lo es, bebe ${CONFIG.PEN_KILLER_CAUGHT}. Si no lo es pero guiñaba haciéndose pasar por él, se acaba el vaso. (Si te equivocas y nadie lo vio, bebes ${CONFIG.PEN_POLICE_FAIL}).</div>`;
     return `<div class="role-box">🙂 <b>Sin rol especial</b><br>Ni Asesino ni Policía. Solo tus misiones… y cuidado con los guiños: si te guiñan, bebes ${CONFIG.PEN_KILL} calladito. Si te guiñan dos personas distintas, pulsa 😵 Doble guiño y pilla al Asesino. Si guiñas haciéndote pasar por el Asesino y te pilla el Policía, te acabas el vaso.</div>`;
@@ -932,14 +947,14 @@ class App {
       let btn = '';
       if (interactive) {
         const pi = this.game.players.indexOf(p);
-        if (m.status==='pending') btn = `<button class="btn btn-ok btn-sm" onclick="app.markMission(${pi},${i})">✅ La he cumplido</button>`;
+        if (m.status==='pending') btn = `<div class="row" style="gap:8px"><button class="btn btn-ok btn-sm" onclick="app.markMission(${pi},${i})">✅ La he cumplido</button>${this.game.single?`<button class="btn btn-danger btn-sm" onclick="app.caughtMission(${pi},${i})">🚨 Me han pillado</button>`:''}</div>`;
         else if (m.status==='done') btn = `<div class="row" style="justify-content:space-between"><span class="small" style="color:#6ee7b7">✅ Cumplida</span><button class="btn btn-sm" onclick="app.unmarkMission(${pi},${i})">Deshacer</button></div>`;
         else btn = `<span class="small" style="color:#fca5a5">🚨 Te pillaron: anulada</span>`;
       } else if (m.status!=='pending') btn = `<span class="small">${m.status==='done'?'✅ Cumplida':'🚨 Pillada'}</span>`;
       return `<div class="mission ${cls}"><div><b>Misión ${i+1}.</b> ${esc(m.text)}</div>${btn}</div>`;
     }).join('');
     return `${this.roleHTML(p)}
-      <div class="small muted" style="text-align:left">Tus misiones secretas (anomalías). Cúmplelas durante la partida sin que nadie te pille gritando «¡ESO HA SIDO UNA ANOMALÍA!».</div>
+      <div class="small muted" style="text-align:left">Tus misiones secretas (anomalías). Cúmplelas durante la partida sin que nadie te pille gritando «¡ESO HA SIDO UNA ANOMALÍA!».${this.game.single?` Si te pillan, lo admites, bebes ${CONFIG.PEN_CAUGHT} y la marcas aquí con 🚨. Si acusan a alguien y era inocente, bebe ${CONFIG.PEN_FALSE_ACCUSE} el que acusa.`:''}</div>
       ${list}`;
   }
 
@@ -1116,7 +1131,10 @@ class App {
     // acciones de misterio
     $('mystery-actions').style.display = Object.keys(g.missions).length ? 'grid' : 'none';
     const online = !!g.online;
-    $('act-1').innerHTML = online ? '<span>📱</span>Jugadores' : '<span>🔒</span>Mis misiones';
+    const single = !online && g.single !== false;
+    $('act-1').innerHTML = online ? '<span>📱</span>Jugadores' : '<span>🔒</span>Mi rol y misiones';
+    $('act-2').style.display = single ? 'none' : ''; $('act-3').style.display = single ? 'none' : '';
+    $('mystery-actions').style.gridTemplateColumns = single ? '1fr' : '';
     $('btn-me').style.display = online && g.online.me ? '' : 'none';
     $('act-net').innerHTML = online ? `<span class="dot ${NET.connected?'on':'off'}"></span>` : '';
   }
@@ -1381,7 +1399,7 @@ class App {
   closeOverlay(){ $('overlay').classList.remove('active'); $('overlay-inner').innerHTML=''; this._lobbyOpen=false; this._viewMode=null; this._accOpen=false; if (this.screen==='game') this.renderGame(); if (this.screen==='me') this.renderMe(); }
 
   openMyMissions(){
-    this.pickPlayerOverlay('🔒 MIS MISIONES','¿Quién quiere mirar sus misiones?', this.game.players, p=>{
+    this.pickPlayerOverlay('🔒 MI ROL Y MISIONES','¿Quién quiere mirar su rol y sus misiones?', this.game.players, p=>{
       this.gateOverlay(p, 'Que nadie más mire la pantalla 👀', ()=>this.showMyMissions(p));
     });
   }
@@ -1391,6 +1409,7 @@ class App {
     this._viewing = p;
   }
   markMission(pi,i){ const p=this.game.players[pi]; const m=this.game.missions[p]?.[i]; if(m&&m.status==='pending'){ m.status='done'; this.save(); this.netPushState(p); this.showMyMissions(p);} }
+  caughtMission(pi,i){ const p=this.game.players[pi]; const m=this.game.missions[p]?.[i]; if(m&&m.status==='pending'){ m.status='caught'; this.game.stats.hits++; this.save(); this.showMyMissions(p);} }
   unmarkMission(pi,i){ const p=this.game.players[pi]; const m=this.game.missions[p]?.[i]; if(m&&m.status==='done'){ m.status='pending'; this.save(); this.netPushState(p); this.showMyMissions(p);} }
 
   /* ---------- ¡ESO HA SIDO UNA ANOMALÍA! ---------- */
@@ -1513,9 +1532,12 @@ class App {
       <li>Quien incumpla una regla activa: <b>2 castigos</b> cada vez (salvo que la carta diga otra cosa).</li></ul>
       <h3>💥 Castigo máximo</h3>
       <ul><li>O haces el reto, o te acabas la bebida entera. Tú eliges.</li></ul>
+      <h3>📱 Dos formas de jugar</h3>
+      <ul><li><b>Cada uno con su móvil:</b> os unís con el código QR. Cada uno ve su rol y sus misiones en su móvil, las marca ahí y acusa con los botones.</li>
+      <li><b>Un solo móvil:</b> al empezar, el móvil va pasando de uno en uno para que cada uno vea su rol y sus misiones en privado. Si a alguien se le olvidan, las vuelve a mirar en <b>🔒 Mi rol y misiones</b>. Las acusaciones, los guiños y el Policía van <b>de palabra</b>: el acusado dice la verdad y lo que haya que beber se bebe 😇</li></ul>
       <h3>🕵️ Misiones secretas (anomalías)</h3>
-      <ul><li>Al empezar, cada jugador recibe ${this.settings.missionsPerPlayer} misiones secretas. Se consultan cuando quieras en <b>🔒 Mis misiones</b>.</li>
-      <li>Si jugáis cada uno con su móvil, las ves y las marcas en tu propio móvil. Si no, en <b>🔒 Mis misiones</b> del móvil principal.</li>
+      <ul><li>Al empezar, cada jugador recibe ${this.settings.missionsPerPlayer} misiones secretas. Se consultan cuando quieras en <b>🔒 Mi rol y misiones</b>.</li>
+      <li>Si jugáis cada uno con su móvil, las ves y las marcas en tu propio móvil. Si no, en <b>🔒 Mi rol y misiones</b> del móvil principal.</li>
       <li>Cúmplelas disimuladamente durante la partida y márcalas con <b>✅ La he cumplido</b>.</li>
       <li>Si crees que alguien está haciendo una misión, grita <b>«¡ESO HA SIDO UNA ANOMALÍA!»</b> y pulsa <b>🚨</b> (en tu móvil o en el principal). Al acusado le salta la pregunta en su móvil y responde en privado (a la confianza):
         <ul><li>Si era una misión: <b>el acusado bebe ${CONFIG.PEN_CAUGHT}</b> y esa misión queda anulada.</li>
@@ -1573,8 +1595,6 @@ class App {
     $('set-mystery').checked = this.settings.mystery;
     { const known=new Set(this.pool().map(c=>c.id)); const used=(this.game?this.game.played:(this.settings.history||[])).filter(id=>known.has(id)).length;
       $('deck-left').textContent = `quedan ${known.size-used} de ${known.size} sin salir`; }
-    $('set-online').checked = this.settings.online !== false;
-    $('set-online').parentElement.style.display = NET.available() ? '' : 'none';
     $('set-hot').checked = this.settings.hot;
     $('hot-count').textContent = [...CARDS,...this.settings.customCards].filter(c=>c.hot).length;
     document.querySelectorAll('#set-missions button').forEach(b=>b.classList.toggle('on', +b.dataset.v===this.settings.missionsPerPlayer));
