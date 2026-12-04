@@ -1770,6 +1770,9 @@ Object.assign(App.prototype, {
     const g=this.game; if (!g) return;
     if (!g.eggs) g.eggs = this.planEggs().map(e=>({...e, at:e.at+g.round}));
     const e = g.eggs.find(x=>!x.done && g.round>=x.at); if (!e) return;
+    // solo en móviles personales: con un solo móvil no salen
+    const o0=g.online;
+    if (!o0 || !NET.connected || !g.players.some(p=>o0.joined[p] && p!==o0.me)) return;   // se reintenta en la siguiente carta
     e.done = true;
     this.settings.eggSeen = this.settings.eggSeen || {}; this.settings.eggSeen[e.kind]=(this.settings.eggSeen[e.kind]||0)+1;
     this.save();
@@ -1781,7 +1784,7 @@ Object.assign(App.prototype, {
       if (remote.length){
         const to = rnd(remote); g.eggVictim = to; this.save();
         NET.pub('evt', { type:'egg', to, kind:e.kind, id:NET.uid(), origin:NET.cid });
-      } else this.egg(e.kind);
+      }
     }, delay);
   },
   egg(kind){
