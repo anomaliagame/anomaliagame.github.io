@@ -395,11 +395,12 @@ const CONFIG = {
 
 const CATEGORIES = {
   // weight = % aproximado de cartas. minGap = mínimo de cartas entre dos de la categoría. minStart = no sale antes de esa carta
-  YO_NUNCA:       { name: 'YO NUNCA',        icon: '🙋', color: '#0891b2', weight: 20 },
-  RETO:           { name: 'RETO',            icon: '🎯', color: '#d97706', weight: 15 },
+  YO_NUNCA:       { name: 'YO NUNCA',        icon: '🙋', color: '#0891b2', weight: 18 },
+  RETO:           { name: 'RETO',            icon: '🎯', color: '#d97706', weight: 13 },
   CAOS:           { name: 'CAOS',            icon: '🌀', color: '#db2777', weight: 15 },
   MINIJUEGO:      { name: 'MINIJUEGO',       icon: '🎮', color: '#4f46e5', weight: 12, minGap: 3 },
-  VOTACION:       { name: 'VOTACIÓN',        icon: '🗳️', color: '#7c3aed', weight: 23 },
+  VOTACION:       { name: 'VOTACIÓN',        icon: '🗳️', color: '#7c3aed', weight: 21 },
+  SINVERGUENZA:   { name: 'SINVERGÜENZA',    icon: '🤡', color: '#059669', weight: 6, minGap: 4 },
   VIRUS:          { name: 'VIRUS',           icon: '☣️', color: '#dc2626', weight: 12 },
   CASTIGO_MAXIMO: { name: 'CASTIGO MÁXIMO',  icon: '💥', color: '#991b1b', weight: 3, minGap: 15, minStart: 11 }   // minGap: mínimo de cartas entre dos de esta categoría
 };
@@ -499,6 +500,7 @@ const DUB_LINES = [
   'Shhh… no digas nada. Solo déjate llevar.',
   'Prométeme que esta noche será solo nuestra.'
 ];
+const CALL = '📞 Número oculto: marca #31# y un móvil que se inventa el grupo (un 6 y 8 cifras más). Si no lo cogen, otro. Al tercer intento sin respuesta, te libras.';
 const DUB_STYLES = ['susurrando','con voz de pito','con voz grave de locutor','llorando','como si estuviera borracho','como una abuela','tartamudeando','con voz de robot','gritando','como un pijo','con la boca medio cerrada','como un niño de 5 años','como un cura en misa','con voz de malo de película'];
 const ACCENTS = ['andaluz','argentino','mexicano','ruso','francés','pijo','gallego','italiano','canario','vasco cerrado','alemán','de telenovela'];
 const LETTERS = ['A','E','O','I','R','S','L','N'];
@@ -616,7 +618,6 @@ const CARDS = [
   { id:'rt21', cat:'RETO', title:'ABECEDARIO AL REVÉS', text:'{J1} tiene 20 segundos para decir el abecedario al revés, de la Z a la A, sin equivocarse. Test de sobriedad oficial.', time:20, penalty:'3 castigos a {J1} si falla' },
   { id:'rt22', cat:'RETO', title:'EL MONÓLOGO', text:'El grupo elige un tema absurdo (las palomas, los calcetines, el Mercadona…). {J1} habla 30 segundos sobre él sin parar y sin decir «eh».', time:30, penalty:'3 castigos a {J1} si se para o dice «eh»' },
   { id:'rt23', cat:'RETO', title:'DECLARACIÓN DE PELI', text:'{J1} se pone de rodillas y se declara a {J2} como en una comedia romántica, durante 20 segundos y sin reírse.', time:20, penalty:'3 castigos a {J1} si se ríe' },
-  { id:'rt25', cat:'RETO', title:'DOBLAJE EN DIRECTO 🎬', text:'{J2} mueve la boca como si hablara y {J1} le dobla {ESTILO} y además con MUCHA PASIÓN, como en una telenovela adolescente: suspiros y pausas dramáticas. {J2} «dice» estas frases mirando fijamente a quien tenga enfrente:\n{DOBLAJE}\n{J2} mueve la boca a la vez y pone cara de enamorado. Si no hay pasión, el grupo os hace repetir.', penalty:'3 castigos al primero que se ría' },
   { id:'rt24', cat:'RETO', title:'SECRETO O TRAGO', text:'{J1} cuenta algo que nunca le haya contado a este grupo. Si el grupo cree que no vale (o que ya lo sabían), bebe.', penalty:'3 castigos a {J1} si no lo cuenta o no cuela' },
   { id:'rt15', cat:'RETO', title:'CONEXIÓN MENTAL', text:'A la de tres, {J1} y {J2} dicen una palabra cualquiera. En los siguientes intentos, cada uno dice una palabra que conecte las dos anteriores. Tienen 3 intentos para decir la misma.', penalty:'2 castigos a cada uno si no lo logran' },
 
@@ -704,6 +705,18 @@ const CARDS = [
   { id:'vr18', cat:'VIRUS', title:'TODO EN DIMINUTIVO', text:'Todo el mundo habla en diminutivo: «¿me pasas el vasito, tiito?». Cada palabra que se pueda, con -ito o -ita.', participants:'TODOS', penalty:'2 castigos a quien se le olvide', rule:{ kind:'virus', text:'Todos hablan en diminutivo' } },
   { id:'vr19', cat:'VIRUS', title:'PIJOS DE MADRID', text:'Todo el mundo habla como un pijo o una pija de Madrid: «o sea, tía, literal, es que me muero». Quien hable normal, bebe.', participants:'TODOS', penalty:'2 castigos a quien se le escape el acento normal', rule:{ kind:'virus', text:'Todos hablan como pijos de Madrid' } },
   { id:'vr20', cat:'VIRUS', title:'LA NORMA 👑', text:'{J1} se inventa una norma que tiene que cumplir todo el mundo («prohibido decir vale», «antes de beber hay que decir ¡por Iker!», «nadie puede tocarse la cara»…). Escríbela abajo y se queda en las reglas activas.', mini:'norma', participants:'TODOS', penalty:'2 castigos a quien la incumpla', rule:{ kind:'virus', text:'👑 Norma de {J1}: (escríbela en la carta)' } },
+
+  // ---------- SINVERGÜENZA ----------
+  { id:'sv1', cat:'SINVERGUENZA', title:'EL CHINO DE LOS ROLLITOS 🥡', text:CALL+'\n{J1} llama como el chino del barrio para confirmar el pedido: «¿Usted pedil 40 lollitos y 12 alloces tles delicias? ¿Pala cuándo?». Aguanta 20 segundos sin reírte.', participants:'{J1}', penalty:'3 castigos si no llama o se ríe antes de tiempo', time:20 },
+  { id:'sv2', cat:'SINVERGUENZA', title:'EL TITO 💸', text:CALL+'\n{J1} llama haciéndose el gitano y pregunta por el Tito, sin bajarse del burro: «¡Primo, que sé que eres tú, que me debes 50 pavos desde la boda de mi prima, por mis muertos!». 20 segundos sin reírte.', participants:'{J1}', penalty:'3 castigos si no llama o se ríe antes de tiempo', time:20 },
+  { id:'sv3', cat:'SINVERGUENZA', title:'LA TARJETA 📺', text:CALL+'\n{J1} llama haciéndose pasar por Pablo Motos: «Hola, soy Pablo Motos y estamos en directo en El Hormiguero… ¿Sabe usted qué es lo que quiero?». Si contesta «¡la tarjeta de El Hormiguero!», le das la enhorabuena muy emocionado: ha ganado un pack de 6 yogures. 20 segundos sin reírte.', participants:'{J1}', penalty:'3 castigos si no llama o se ríe antes de tiempo', time:20 },
+  { id:'sv4', cat:'SINVERGUENZA', title:'LA YAYA 👵', text:CALL+'\n{J1} llama con voz de abuela buscando a su nieto: «¡Javiii! Soy la yaya, ¿has comido? Que te he hecho croquetas». Si le dicen que se ha equivocado, insiste. 20 segundos sin reírte.', participants:'{J1}', penalty:'3 castigos si no llama o se ríe antes de tiempo', time:20 },
+  { id:'sv5', cat:'SINVERGUENZA', title:'¿TIENES SEGARRO? 🚬', text:CALL+'\n{J1} llama haciéndose el marroquí que pide tabaco: «Hola amigo, ¿tienes un segarro? Uno solo, hermano, wallah». Aunque le digan que no, no se rinde. 20 segundos sin reírte.', participants:'{J1}', penalty:'3 castigos si no llama o se ríe antes de tiempo', time:20 },
+  { id:'sv6', cat:'SINVERGUENZA', title:'LA RUPTURA 💔', text:'{J1} corta con {J2} como en un culebrón: «¡Te vi con mi hermano gemelo!». {J2} le suplica de rodillas que no le deje. 30 segundos de drama total.', penalty:'3 castigos al primero que se ría', time:30 },
+  { id:'sv7', cat:'SINVERGUENZA', title:'ANUNCIO DE COLONIA 🌹', text:'{J1} hace un anuncio de perfume de los de Navidad, con {J2} de pareja: miradas intensas a cámara, susurros y voz sensual. Termina diciendo el nombre de la colonia, que se inventa el grupo («Eau de Sobaco, pour homme»).', penalty:'3 castigos al primero que se ría' },
+  { id:'sv8', cat:'SINVERGUENZA', title:'BAILE A LA SILLA 🪑', text:'{J1} le hace un baile sensual de 15 segundos a una silla vacía, con la música que ponga el grupo y mirándola a los ojos.', participants:'{J1}', penalty:'3 castigos si no lo hace o se ríe', time:15 },
+  { id:'sv9', cat:'SINVERGUENZA', title:'EL CUÑADO DEL PUEBLO 👴', text:'{J1} le suelta a {J2} tres piropos de cuñado abuelo de pueblo, de los de antes («¡Tienes más curvas que la carretera de mi pueblo!»), a pleno pulmón y con mucho acento de pueblo.', penalty:'3 castigos a {J1} si se ríe o se queda en blanco' },
+  { id:'rt25', cat:'SINVERGUENZA', title:'DOBLAJE EN DIRECTO 🎬', text:'{J2} mueve la boca como si hablara y {J1} le dobla {ESTILO} y además con MUCHA PASIÓN, como en una telenovela adolescente: suspiros y pausas dramáticas. {J2} «dice» estas frases mirando fijamente a quien tenga enfrente:\n{DOBLAJE}\n{J2} mueve la boca a la vez y pone cara de enamorado. Si no hay pasión, el grupo os hace repetir.', penalty:'3 castigos al primero que se ría' },
 
   // ---------- CASTIGO MÁXIMO (9) ----------
   { id:'cm1', cat:'CASTIGO_MAXIMO', title:'AUDIO A ELECCIÓN', text:'{J1} manda un audio de WhatsApp de 5 segundos a quien elija el grupo, diciendo la frase exacta que decida el grupo.', participants:'{J1}', penalty:'Reto o acabarse la bebida' },
@@ -1566,6 +1579,8 @@ class App {
       <li><b>Virus:</b> máximo ${CONFIG.MAX_VIRUS} a la vez. Cuando entra uno nuevo y ya hay ${CONFIG.MAX_VIRUS}, se va el más antiguo.</li>
       <li><b>Temporales:</b> muestran cuántas cartas les quedan y desaparecen solas.</li>
       <li>Quien incumpla una regla activa: <b>2 castigos</b> cada vez (salvo que la carta diga otra cosa).</li></ul>
+      <h3>🤡 Sinvergüenza</h3>
+      <ul><li>Retos de pasar vergüenza: llamadas de broma con número oculto, culebrones, imitaciones… Quien no lo hace, se ríe antes de tiempo o no le echa ganas, bebe lo que diga la carta.</li></ul>
       <h3>💥 Castigo máximo</h3>
       <ul><li>O haces el reto, o te acabas la bebida entera. Tú eliges.</li></ul>
       <h3>📱 Dos formas de jugar</h3>
